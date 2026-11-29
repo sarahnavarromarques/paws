@@ -6,6 +6,7 @@ import { getCurrentAccountType } from "@/lib/account-type-server";
 import { aiConsentRequiredResponse, hasAiConsent } from "@/lib/ai-consent";
 import { getAiUser, recordAiUsage } from "@/lib/ai-usage";
 import { getWritingStyle } from "@/lib/ai-style";
+import { loadPetAiContext } from "@/lib/ai-pet-context";
 import { refundHuesitos, spendHuesitos } from "@/lib/huesitos";
 
 // Esta ruta se ejecuta en el servidor de Next.js, nunca en el navegador.
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
   }
 
   let body: {
+    petId?: unknown;
     pet?: PetInput;
     skills?: SkillInput[];
     trainings?: TrainingInput[];
@@ -91,6 +93,23 @@ export async function POST(request: Request) {
   // Tipo de cuenta del usuario: la IA adapta su lenguaje a quien lo lee
   const accountType = await getCurrentAccountType();
   const audience = getAudienceInstructions(accountType, isEn);
+
+  // Cuestionario y orden recomendado (solo si el perro es de este usuario)
+  let petContext = "";
+  const petId = Number(body.petId);
+
+  if (Number.isInteger(petId)) {
+    const { data: ownPet } = await supabase
+      .from("pets")
+      .select("id")
+      .eq("id", petId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (ownPet) {
+      petContext = await loadPetAiContext(supabase, petId, isEn ? "en" : "es");
+    }
+  }
 
   const noSkillsText = isEn ? "No skills recorded." : "Sin habilidades registradas.";
   const noSessionsRecordedText = isEn
@@ -154,6 +173,8 @@ ${skillLines}
 Sesiones recientes (de más nueva a más antigua):
 ${trainingLines}
 
+${petContext}
+
 A quién te diriges: ${audience}
 
 ${getWritingStyle("es")}
@@ -175,6 +196,8 @@ ${skillLines}
 
 Recent sessions (newest to oldest):
 ${trainingLines}
+
+${petContext}
 
 Who you are writing for: ${audience}
 
