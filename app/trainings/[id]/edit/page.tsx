@@ -610,12 +610,21 @@ export default function EditTrainingPage() {
 
           </div>
 
-          {/* SESIÓN GUIADA Y DUDAS (solo si el entrenamiento estaba pendiente) */}
-          {!wasCompleted && !aiResult && (
+          {/* SESIÓN GUIADA Y DUDAS
+              - Pendiente: se puede preparar la sesión y preguntar.
+              - Completado: solo para repasar lo que se hizo (sin gastar huesitos). */}
+          {!wasCompleted && !aiResult ? (
             <SessionGuide
               trainingId={Number(id)}
               hasSkill={savedSkillId !== ""}
               skillChanged={skillId !== savedSkillId}
+            />
+          ) : (
+            <SessionGuide
+              trainingId={Number(id)}
+              hasSkill={savedSkillId !== ""}
+              skillChanged={false}
+              readOnly
             />
           )}
 

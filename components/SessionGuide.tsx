@@ -31,6 +31,7 @@ const HUESITO_TEXT = {
     chatNoHuesitos:
       "Te has quedado sin huesitos: el chat necesita 1 huesito por pregunta. Tu pregunta sigue escrita abajo.",
     getMore: "Ver mis huesitos",
+    readOnly: "Entrenamiento completado: aquí puedes repasar la guía y las dudas de esa sesión.",
   },
   en: {
     guideNoHuesitos:
@@ -38,6 +39,7 @@ const HUESITO_TEXT = {
     chatNoHuesitos:
       "You've run out of bones: the chat needs 1 bone per question. Your question is still written below.",
     getMore: "See my bones",
+    readOnly: "Training completed: here you can review that session's guide and questions.",
   },
 };
 
@@ -47,6 +49,8 @@ type Props = {
   hasSkill: boolean;
   // La habilidad del formulario es distinta de la guardada
   skillChanged: boolean;
+  // Entrenamiento ya completado: solo se puede leer (sin preparar ni preguntar)
+  readOnly?: boolean;
 };
 
 type GuideResponse = {
@@ -112,7 +116,12 @@ function ButtonCost({ cost, boneClassName }: { cost: number; boneClassName: stri
   );
 }
 
-export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Props) {
+export default function SessionGuide({
+  trainingId,
+  hasSkill,
+  skillChanged,
+  readOnly = false,
+}: Props) {
   const t = useTranslations("SessionGuide");
   const locale = useLocale();
   const currentLocale = locale === "en" ? "en" : "es";
@@ -137,8 +146,12 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const canPrepare = hasSkill && !skillChanged;
+  // En modo lectura la guía se muestra siempre, aunque esté en el otro idioma
   const guideInOtherLanguage =
-    guide !== null && guideLocale !== null && guideLocale !== currentLocale;
+    !readOnly &&
+    guide !== null &&
+    guideLocale !== null &&
+    guideLocale !== currentLocale;
 
   // --- Cargar la guía y el chat guardados ---
   useEffect(() => {
@@ -308,9 +321,21 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
     );
   }
 
+  // Modo lectura sin nada guardado: no se muestra nada
+  if (readOnly && !guide && messages.length === 0) {
+    return null;
+  }
+
   return (
     <div className="mt-8 space-y-6">
-      {/* GUÍA DE LA SESIÓN */}
+      {readOnly && (
+        <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-600">
+          📖 {huesitoText.readOnly}
+        </p>
+      )}
+
+      {/* GUÍA DE LA SESIÓN (en modo lectura, solo si se preparó) */}
+      {(!readOnly || guide) && (
       <div className="rounded-2xl border-2 border-sky-300 bg-sky-50 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl">
@@ -320,6 +345,7 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
             <p className="mt-1 text-sky-900">{t("description")}</p>
           </div>
 
+          {!readOnly && (
           <button
             type="button"
             onClick={handlePrepare}
@@ -341,15 +367,16 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
               </>
             )}
           </button>
+          )}
         </div>
 
-        {!hasSkill && (
+        {!readOnly && !hasSkill && (
           <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 font-semibold text-amber-900">
             {t("needSkill")}
           </p>
         )}
 
-        {hasSkill && skillChanged && (
+        {!readOnly && hasSkill && skillChanged && (
           <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 font-semibold text-amber-900">
             {t("saveSkillFirst")}
           </p>
@@ -476,7 +503,10 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
         )}
       </div>
 
-      {/* CHAT DE DUDAS */}
+      )}
+
+      {/* CHAT DE DUDAS (en modo lectura, solo si se hizo alguna pregunta) */}
+      {(!readOnly || messages.length > 0) && (
       <div className="rounded-2xl border-2 border-violet-300 bg-violet-50 p-6">
         <p className="text-sm font-semibold uppercase tracking-widest text-violet-700">
           {t("chatTitle")}
@@ -547,6 +577,7 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
           </div>
         )}
 
+        {!readOnly && (
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <textarea
             rows={2}
@@ -574,7 +605,9 @@ export default function SessionGuide({ trainingId, hasSkill, skillChanged }: Pro
             )}
           </button>
         </div>
+        )}
       </div>
+      )}
     </div>
   );
 }
