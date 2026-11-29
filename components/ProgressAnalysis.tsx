@@ -239,7 +239,8 @@ export default function ProgressAnalysis({
       const res = await fetch("/api/analyze-progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pet, skills, trainings, locale }),
+        // petId: para que la IA tenga en cuenta su cuestionario y el orden recomendado
+        body: JSON.stringify({ petId, pet, skills, trainings, locale }),
       });
 
       // Sin huesitos: análisis básico con aviso, sin guardarlo

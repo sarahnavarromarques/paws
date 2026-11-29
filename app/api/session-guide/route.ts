@@ -7,6 +7,7 @@ import { aiConsentRequiredResponse, hasAiConsent } from "@/lib/ai-consent";
 import { AI_CONSENT_DECLINED_HEADER } from "@/lib/ai-consent-shared";
 import { getAiUser, recordAiUsage } from "@/lib/ai-usage";
 import { getWritingStyle } from "@/lib/ai-style";
+import { loadPetAiContext } from "@/lib/ai-pet-context";
 import { refundHuesitos, spendHuesitos, type SpendResult } from "@/lib/huesitos";
 import {
   buildLocalGuide,
@@ -182,6 +183,9 @@ export async function POST(request: Request) {
         const accountType = await getCurrentAccountType();
         const audience = getAudienceInstructions(accountType, isEn);
 
+        // Cuestionario y orden recomendado: para que la guía no contradiga al resto de la app
+        const petContext = await loadPetAiContext(supabase, petId, locale);
+
         const prompt = isEn
           ? `You are an expert dog trainer in positive reinforcement and obedience (including FCI regulations). Prepare TODAY's session for this dog.
 
@@ -199,6 +203,8 @@ Training notes: ${training.notes ?? noData}
 
 Last sessions of this skill (most recent first):
 ${recentLines}
+
+${petContext}
 
 Who you are writing for: ${audience}
 
@@ -227,6 +233,8 @@ Notas del entrenamiento: ${training.notes ?? noData}
 
 Últimas sesiones de esta habilidad (la más reciente primero):
 ${recentLines}
+
+${petContext}
 
 A quién te diriges: ${audience}
 
