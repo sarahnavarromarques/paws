@@ -92,7 +92,9 @@
     "successText": "You're now connected with {trainer}. When they send you homework, you'll see it in “Homework”.",
     "goHomework": "See my homework",
     "petNamePlaceholder": "Your dog's name",
-    "addPetAndAccept": "Add and accept invitation"
+    "addPetAndAccept": "Add and accept invitation",
+    "fromTrainerNoName": "Your trainer invites you to work together on PAWS",
+    "successTextNoName": "You're now connected with your trainer. When they send you homework, you'll see it in “Homework”."
   },
   "Homework": {
     "title": "Homework",
@@ -119,6 +121,10 @@
     "historyShow": "📋 View history ({count})",
     "historyHide": "Hide history",
     "historyTitle": "Last {days} days",
-    "historyLine": "{successes}/{attempts} successful · {rate}%"
+    "historyLine": "{successes}/{attempts} successful · {rate}%",
+    "trainerNoName": "With your trainer",
+    "noHomeworkNoName": "Your trainer hasn't sent you any homework for {pet} yet.",
+    "leaveNoName": "Stop sharing {pet} with your trainer",
+    "confirmLeaveNoName": "Are you sure? Your trainer will stop seeing {pet} and its homework."
   }
 }

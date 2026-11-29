@@ -92,7 +92,9 @@
     "successText": "Ya estás conectado con {trainer}. Cuando te mande deberes, los verás en «Deberes».",
     "goHomework": "Ver mis deberes",
     "petNamePlaceholder": "Nombre de tu perro",
-    "addPetAndAccept": "Añadir y aceptar invitación"
+    "addPetAndAccept": "Añadir y aceptar invitación",
+    "fromTrainerNoName": "Tu adiestrador/a te invita a trabajar juntos en PAWS",
+    "successTextNoName": "Ya estás conectado con tu adiestrador/a. Cuando te mande deberes, los verás en «Deberes»."
   },
   "Homework": {
     "title": "Deberes",
@@ -119,6 +121,10 @@
     "historyShow": "📋 Ver historial ({count})",
     "historyHide": "Ocultar historial",
     "historyTitle": "Últimos {days} días",
-    "historyLine": "{successes}/{attempts} aciertos · {rate}%"
+    "historyLine": "{successes}/{attempts} aciertos · {rate}%",
+    "trainerNoName": "Con tu adiestrador/a",
+    "noHomeworkNoName": "Tu adiestrador/a todavía no te ha mandado deberes para {pet}.",
+    "leaveNoName": "Dejar de compartir {pet} con tu adiestrador/a",
+    "confirmLeaveNoName": "¿Seguro? Tu adiestrador/a dejará de ver a {pet} y sus deberes."
   }
 }

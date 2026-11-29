@@ -29,6 +29,8 @@ const STEP_KEY = "paws-onboarding-v2-step";
 const DONE_KEY = "paws-onboarding-v2-done";
 const LANG_KEY = "paws-onboarding-v2-lang-chosen";
 const ACCOUNT_KEY = "paws-onboarding-v2-account-chosen";
+// Marca de quien llega con un enlace de invitación de su adiestrador
+const INVITED_KEY = "paws-onboarding-v2-invited";
 export const START_TOUR_EVENT = "paws:start-onboarding";
 export const ONBOARDING_FINISHED_EVENT = "paws:onboarding-finished";
 // Aviso al resto de la app de si hay un tutorial o una guía en pantalla
@@ -40,6 +42,13 @@ const WELCOME_ROUTE = "/dashboard";
 // Guía de los huesitos: va dentro de la bienvenida y, además, como guía
 // propia (enganchada al contador de huesitos) para quien ya vio la bienvenida
 const HUESITOS_ID = "huesitos";
+
+// La pantalla de invitación avisa de que esta persona viene invitada
+// por su adiestrador: el tutorial no le preguntará cómo va a usar PAWS
+// (se queda como "Tengo perro")
+export function markInvitedUser() {
+  writeStorage(INVITED_KEY, "1");
+}
 
 // Llamar a esta función (por ejemplo desde Ajustes) vuelve a lanzar
 // la bienvenida y vuelve a activar todas las guías de cada pantalla
@@ -702,6 +711,34 @@ const SECTIONS: SectionTour[] = [
     ],
   },
   {
+    id: "clients",
+    name: { es: "Mis clientes", en: "My clients" },
+    steps: [
+      {
+        id: "clients-invite",
+        kind: "spot",
+        target: "clients-invite",
+        icon: "🔗",
+        title: { es: "Invita a tus clientes", en: "Invite your clients" },
+        body: {
+          es: "Escribe un nombre para reconocer al cliente y crea el enlace. Envíaselo por WhatsApp: cuando lo acepte, su perro aparecerá aquí.",
+          en: "Type a name you'll recognize and create the link. Send it on WhatsApp: when your client accepts it, their dog will appear here.",
+        },
+      },
+      {
+        id: "clients-list",
+        kind: "spot",
+        target: "clients-list",
+        icon: "🐶",
+        title: { es: "Los perros de tus clientes", en: "Your clients' dogs" },
+        body: {
+          es: "Toca un perro para mandarle deberes. Aquí verás cuántas sesiones ha hecho el dueño esta semana y su porcentaje de aciertos.",
+          en: "Tap a dog to send homework. Here you'll see how many sessions the owner did this week and their success rate.",
+        },
+      },
+    ],
+  },
+  {
     id: "settings",
     name: { es: "Ajustes", en: "Settings" },
     steps: [
@@ -1283,7 +1320,40 @@ export default function OnboardingTour() {
       // Elegir idioma y tipo de cuenta solo al empezar desde el principio
       // y si aún no se eligieron
       const needsLanguage = start === 0 && readStorage(LANG_KEY) !== user.id;
-      const needsAccount = start === 0 && readStorage(ACCOUNT_KEY) !== user.id;
+      let needsAccount = start === 0 && readStorage(ACCOUNT_KEY) !== user.id;
+
+      // Quien llega invitado por su adiestrador es dueño de perro:
+      // no se le pregunta el tipo de cuenta
+      if (needsAccount) {
+        let invited = readStorage(INVITED_KEY) === "1";
+        if (!invited) {
+          const { data: ownerLinks } = await supabase
+            .from("pet_trainers")
+            .select("id")
+            .eq("owner_id", user.id)
+            .limit(1);
+          invited = (ownerLinks ?? []).length > 0;
+        }
+
+        if (invited) {
+          needsAccount = false;
+          writeStorage(ACCOUNT_KEY, user.id);
+          removeStorage(INVITED_KEY);
+
+          if (!isAccountType(profile?.account_type)) {
+            const { error: accountError } = await supabase.from("profiles").upsert({
+              id: user.id,
+              account_type: "particular",
+              updated_at: new Date().toISOString(),
+            });
+            if (accountError) {
+              console.error("Error guardando el tipo de cuenta:", accountError);
+            } else {
+              setCurrentAccountType("particular");
+            }
+          }
+        }
+      }
 
       setSection(null);
       setStepIndex(start);

@@ -9,11 +9,13 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import Pawsi from "@/components/Pawsi";
 import PawsiLoading from "@/components/PawsiLoading";
+import { markInvitedUser } from "@/components/OnboardingTour";
 import { readJsonObject } from "@/lib/homework";
 
 const supabase = createClient();
 
 type InviteInfo = {
+  // Vacío si el adiestrador no ha puesto su nombre en el perfil
   trainerName: string;
   isOwnInvite: boolean;
   usedByOther: boolean;
@@ -65,11 +67,17 @@ export default function InvitePage() {
 
     const inviteInfo: InviteInfo = {
       trainerName:
-        typeof info.trainer_name === "string" ? info.trainer_name : "PAWS",
+        typeof info.trainer_name === "string" ? info.trainer_name.trim() : "",
       isOwnInvite: info.is_own_invite === true,
       usedByOther: info.used_by_other === true,
     };
     setInvite(inviteInfo);
+
+    // Quien abre una invitación de otro es dueño de perro: el tutorial
+    // no le preguntará cómo va a usar PAWS
+    if (!inviteInfo.isOwnInvite) {
+      markInvitedUser();
+    }
 
     const {
       data: { user },
@@ -207,7 +215,9 @@ export default function InvitePage() {
                 {t("title")}
               </p>
               <h1 className="mt-2 text-2xl font-extrabold text-[#1e3a5f]">
-                {t("fromTrainer", { trainer: invite?.trainerName ?? "PAWS" })}
+                {invite?.trainerName
+                  ? t("fromTrainer", { trainer: invite.trainerName })
+                  : t("fromTrainerNoName")}
               </h1>
               <p className="mt-3 text-slate-600">{t("explain")}</p>
             </div>
@@ -338,7 +348,9 @@ export default function InvitePage() {
                     {t("successTitle")}
                   </h2>
                   <p className="mt-2 text-slate-600">
-                    {t("successText", { trainer: invite?.trainerName ?? "PAWS" })}
+                    {invite?.trainerName
+                      ? t("successText", { trainer: invite.trainerName })
+                      : t("successTextNoName")}
                   </p>
                   <Link
                     href="/homework"

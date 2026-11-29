@@ -25,6 +25,7 @@ type OwnerLink = {
   petName: string;
   petPhoto: string | null;
   trainerId: string;
+  // Vacío si el adiestrador no ha puesto su nombre en el perfil
   trainerName: string;
 };
 
@@ -96,7 +97,7 @@ export default function HomeworkPage() {
           petName: named.pet_name,
           petPhoto: named.pet_photo,
           trainerId: row.trainer_id,
-          trainerName: named.other_name,
+          trainerName: named.other_name?.trim() ?? "",
         },
       ];
     });
@@ -260,11 +261,11 @@ export default function HomeworkPage() {
   }
 
   async function handleLeave(link: OwnerLink) {
-    if (
-      !window.confirm(
-        t("confirmLeave", { name: link.trainerName, pet: link.petName })
-      )
-    ) {
+    const question = link.trainerName
+      ? t("confirmLeave", { name: link.trainerName, pet: link.petName })
+      : t("confirmLeaveNoName", { pet: link.petName });
+
+    if (!window.confirm(question)) {
       return;
     }
 
@@ -359,14 +360,18 @@ export default function HomeworkPage() {
                       {link.petName}
                     </h2>
                     <p className="truncate text-sm text-slate-500">
-                      {t("trainer", { name: link.trainerName })}
+                      {link.trainerName
+                        ? t("trainer", { name: link.trainerName })
+                        : t("trainerNoName")}
                     </p>
                   </div>
                 </div>
 
                 {petAssignments.length === 0 ? (
                   <p className="rounded-xl bg-slate-50 p-4 text-slate-600">
-                    {t("noHomework", { trainer: link.trainerName, pet: link.petName })}
+                    {link.trainerName
+                      ? t("noHomework", { trainer: link.trainerName, pet: link.petName })
+                      : t("noHomeworkNoName", { pet: link.petName })}
                   </p>
                 ) : (
                   <ul className="space-y-4">
@@ -536,7 +541,9 @@ export default function HomeworkPage() {
                     onClick={() => handleLeave(link)}
                     className="text-sm font-semibold text-red-600 hover:underline"
                   >
-                    {t("leave", { pet: link.petName, name: link.trainerName })}
+                    {link.trainerName
+                      ? t("leave", { pet: link.petName, name: link.trainerName })
+                      : t("leaveNoName", { pet: link.petName })}
                   </button>
                 </div>
               </section>

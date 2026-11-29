@@ -105,7 +105,8 @@ export default function ClientDogPage() {
       return;
     }
 
-    setOwnerName(link.other_name);
+    // Nombre del dueño; si no lo ha puesto, el que escribió el adiestrador
+    setOwnerName(link.other_name?.trim() || link.client_name?.trim() || "");
 
     const [petRes, petSkillsRes, skillsRes, assignmentsRes] = await Promise.all([
       supabase
@@ -342,7 +343,9 @@ export default function ClientDogPage() {
           )}
           <div className="min-w-0">
             <h1 className="truncate text-4xl font-extrabold text-blue-700">{pet.name}</h1>
-            <p className="mt-1 text-slate-600">{t("owner", { name: ownerName })}</p>
+            {ownerName && (
+              <p className="mt-1 text-slate-600">{t("owner", { name: ownerName })}</p>
+            )}
           </div>
         </section>
 

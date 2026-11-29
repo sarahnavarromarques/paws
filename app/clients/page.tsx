@@ -259,7 +259,10 @@ export default function ClientsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 md:p-10">
+    <main
+      className="min-h-screen bg-slate-100 p-6 md:p-10"
+      data-tour-section="clients"
+    >
       <div className="mx-auto max-w-5xl">
         {/* CABECERA (para volver se usa la flecha de la barra superior) */}
 
@@ -272,7 +275,10 @@ export default function ClientsPage() {
 
         {/* INVITAR */}
 
-        <section className="mb-8 rounded-2xl bg-white p-6 shadow">
+        <section
+          className="mb-8 rounded-2xl bg-white p-6 shadow"
+          data-tour="clients-invite"
+        >
           <h2 className="text-2xl font-bold text-[#1e3a5f]">{t("inviteTitle")}</h2>
           <p className="mt-2 text-slate-600">{t("inviteHelp")}</p>
 
@@ -366,7 +372,7 @@ export default function ClientsPage() {
 
             {/* PERROS DE LOS CLIENTES */}
 
-            <section>
+            <section data-tour="clients-list">
               <h2 className="mb-4 text-2xl font-bold">{t("clientsTitle")}</h2>
 
               {dogs.length === 0 ? (
@@ -376,6 +382,10 @@ export default function ClientsPage() {
               ) : (
                 <div className="grid gap-5 md:grid-cols-2">
                   {dogs.map(({ link, progress, compliance }) => {
+                    // Nombre del dueño (si lo puso en su perfil) y, aparte,
+                    // el nombre que escribió el adiestrador al invitarle
+                    const ownerName = link.other_name?.trim() ?? "";
+                    const label = link.client_name?.trim() ?? "";
                     const tone = complianceTone(compliance);
                     const done = progress.reduce((s, p) => s + Math.min(p.done, p.target), 0);
                     const target = progress.reduce((s, p) => s + p.target, 0);
@@ -408,13 +418,23 @@ export default function ClientsPage() {
                             <h3 className="truncate text-2xl font-bold group-hover:text-blue-700">
                               {link.pet_name}
                             </h3>
-                            <p className="truncate text-sm text-slate-500">
-                              {t("owner", { name: link.other_name })}
-                            </p>
-                            {link.client_name && (
-                              <p className="truncate text-xs text-slate-400">
-                                {link.client_name}
-                              </p>
+                            {ownerName ? (
+                              <>
+                                <p className="truncate text-sm text-slate-500">
+                                  {t("owner", { name: ownerName })}
+                                </p>
+                                {label && label !== ownerName && (
+                                  <p className="truncate text-xs text-slate-400">
+                                    {label}
+                                  </p>
+                                )}
+                              </>
+                            ) : (
+                              label && (
+                                <p className="truncate text-sm text-slate-500">
+                                  {label}
+                                </p>
+                              )
                             )}
                           </div>
                         </div>
