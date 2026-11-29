@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { getRequestConfig } from "next-intl/server";
 import type { AbstractIntlMessages } from "next-intl";
 
@@ -93,7 +94,10 @@ async function readCookieLocale(): Promise<Locale | null> {
     const cookieStore = await cookies();
     const value = cookieStore.get(LANGUAGE_COOKIE)?.value;
     return isLocale(value) ? value : null;
-  } catch {
+  } catch (error) {
+    // Los avisos internos de Next.js ("esta página es dinámica") no son errores:
+    // se dejan pasar para que Next.js los gestione
+    unstable_rethrow(error);
     return null;
   }
 }
@@ -126,6 +130,8 @@ export default getRequestConfig(async () => {
       }
     }
   } catch (error) {
+    // Igual que arriba: los avisos internos de Next.js se dejan pasar
+    unstable_rethrow(error);
     console.error("[i18n] Error leyendo el perfil:", error);
   }
 
