@@ -8,10 +8,10 @@ type Block =
   | { kind: "paragraph"; lines: string[] }
   | { kind: "heading"; text: string }
   | { kind: "bullets"; items: string[] }
-  | { kind: "numbers"; items: string[] };
+  | { kind: "numbers"; items: { number: number; text: string }[] };
 
 const BULLET = /^\s*[-*•]\s+(.*)$/;
-const NUMBER = /^\s*\d+[.)]\s+(.*)$/;
+const NUMBER = /^\s*(\d+)[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,6}\s+(.*)$/;
 
 // Convierte **negrita** en <strong>
@@ -60,10 +60,13 @@ function parseBlocks(text: string): Block[] {
       continue;
     }
 
+    // Se guarda el número que puso la IA: así, aunque haya líneas en blanco
+    // entre los puntos, la lista sigue siendo 1, 2, 3… y no 1, 1, 1…
     const number = NUMBER.exec(line);
     if (number) {
-      if (last?.kind === "numbers") last.items.push(number[1]);
-      else blocks.push({ kind: "numbers", items: [number[1]] });
+      const item = { number: Number(number[1]), text: number[2] };
+      if (last?.kind === "numbers") last.items.push(item);
+      else blocks.push({ kind: "numbers", items: [item] });
       continue;
     }
 
@@ -112,7 +115,9 @@ export default function SimpleMarkdown({
           return (
             <ol key={key} className="list-decimal space-y-1 pl-5">
               {block.items.map((item, i) => (
-                <li key={`${key}-${i}`}>{renderInline(item, `${key}-${i}`)}</li>
+                <li key={`${key}-${i}`} value={item.number}>
+                  {renderInline(item.text, `${key}-${i}`)}
+                </li>
               ))}
             </ol>
           );
