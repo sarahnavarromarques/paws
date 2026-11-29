@@ -18,7 +18,8 @@ import {
 } from "@/lib/huesito-packs";
 
 // Avisos que Stripe envía a PAWS cuando alguien paga, renueva o cancela.
-// Aquí se guarda el estado de PAWS PRO y se dan los huesitos del mes.
+// Aquí se guarda el estado de PAWS PRO, se dan los huesitos del mes
+// y se quitan los huesitos de una compra si se devuelve el dinero.
 
 type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
 type Stripe = NonNullable<ReturnType<typeof getStripe>>;
@@ -183,6 +184,72 @@ async function handleHuesitoPurchase(admin: AdminClient, session: Record<string,
   if (error) throw error;
 }
 
+// Quita los huesitos de una compra cuyo dinero se ha devuelto.
+// refundedShare: parte devuelta del pago (1 = todo, 0.5 = la mitad...).
+// Si el usuario ya los ha gastado, su saldo se queda en 0.
+async function revokeHuesitoPurchase(
+  stripe: Stripe,
+  admin: AdminClient,
+  paymentIntentId: string,
+  refundedShare: number
+) {
+  // La compra de huesitos que se pagó con este cobro
+  const sessions = await stripe.checkout.sessions.list({
+    payment_intent: paymentIntentId,
+    limit: 1,
+  });
+  const session = asObject(sessions.data[0]);
+  if (!session) return;
+
+  const metadata = asObject(session.metadata);
+  if (asString(metadata?.kind) !== "huesitos") return;
+
+  const purchased = purchasedHuesitos(metadata);
+  const userId = asString(session.client_reference_id) ?? asString(metadata?.user_id);
+  const sessionId = asString(session.id);
+
+  if (purchased === null || !userId || !sessionId) {
+    console.warn("[stripe/webhook] Devolución de huesitos incompleta:", paymentIntentId);
+    return;
+  }
+
+  const share = Math.min(1, Math.max(0, refundedShare));
+  // Devolución completa: todos. Parcial: la parte proporcional (redondeando a favor del usuario)
+  const totalToRevoke = share >= 1 ? purchased : Math.floor(purchased * share);
+  if (totalToRevoke <= 0) return;
+
+  const { error } = await admin.rpc("revoke_purchased_huesitos", {
+    p_user_id: userId,
+    p_purchase_reference: sessionId,
+    p_total_to_revoke: totalToRevoke,
+  });
+
+  if (error) throw error;
+}
+
+// 4) Se ha devuelto todo o parte de un cobro (lo haces tú desde Stripe)
+async function handleChargeRefunded(stripe: Stripe, admin: AdminClient, object: unknown) {
+  const charge = asObject(object);
+  const paymentIntentId = idOf(charge?.payment_intent);
+  const amount = asNumber(charge?.amount);
+  const refunded = asNumber(charge?.amount_refunded);
+
+  if (!paymentIntentId || !amount || refunded === null) return;
+
+  await revokeHuesitoPurchase(stripe, admin, paymentIntentId, refunded / amount);
+}
+
+// 5) El usuario reclamó el cobro a su banco y la reclamación se ha perdido
+async function handleDisputeClosed(stripe: Stripe, admin: AdminClient, object: unknown) {
+  const dispute = asObject(object);
+  if (asString(dispute?.status) !== "lost") return;
+
+  const paymentIntentId = idOf(dispute?.payment_intent);
+  if (!paymentIntentId) return;
+
+  await revokeHuesitoPurchase(stripe, admin, paymentIntentId, 1);
+}
+
 // 1) Ha terminado el pago en la página de Stripe
 async function handleCheckoutCompleted(stripe: Stripe, admin: AdminClient, object: unknown) {
   const session = asObject(object);
@@ -316,6 +383,12 @@ export async function POST(request: Request) {
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         await handleSubscriptionChanged(admin, object);
+        break;
+      case "charge.refunded":
+        await handleChargeRefunded(stripe, admin, object);
+        break;
+      case "charge.dispute.closed":
+        await handleDisputeClosed(stripe, admin, object);
         break;
       default:
         break;

@@ -1153,6 +1153,14 @@ export type Database = {
       is_trainer_of_pet: { Args: { p_pet_id: number }; Returns: boolean }
       paws_display_name: { Args: { p_user_id: string }; Returns: string }
       refund_huesitos: { Args: { p_transaction_id: number }; Returns: Json }
+      revoke_purchased_huesitos: {
+        Args: {
+          p_purchase_reference: string
+          p_total_to_revoke: number
+          p_user_id: string
+        }
+        Returns: number
+      }
       spend_huesitos: {
         Args: { p_amount: number; p_feature: string }
         Returns: Json
