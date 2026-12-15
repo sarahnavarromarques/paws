@@ -1,0 +1,12 @@
+{
+  "Clinics": {
+    "codeLabel": "Código de tu clínica veterinaria (opcional)",
+    "codePlaceholder": "Ej. CLINICA-TRIANA",
+    "codeHint": "Si tu veterinario te ha dado un código, escríbelo aquí.",
+    "checking": "Comprobando código...",
+    "valid": "✓ Código de {clinic}",
+    "invalid": "Ese código no existe. Revísalo o déjalo vacío.",
+    "checkError": "No se ha podido comprobar el código. Inténtalo de nuevo.",
+    "alertInvalidCode": "El código de clínica no es válido. Corrígelo o bórralo para continuar."
+  }
+}

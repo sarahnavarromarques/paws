@@ -1,0 +1,12 @@
+{
+  "Clinics": {
+    "codeLabel": "Your veterinary clinic code (optional)",
+    "codePlaceholder": "e.g. CLINIC-TRIANA",
+    "codeHint": "If your vet gave you a code, enter it here.",
+    "checking": "Checking code...",
+    "valid": "✓ Code from {clinic}",
+    "invalid": "That code doesn't exist. Check it or leave it empty.",
+    "checkError": "We couldn't check the code. Please try again.",
+    "alertInvalidCode": "The clinic code isn't valid. Correct it or delete it to continue."
+  }
+}

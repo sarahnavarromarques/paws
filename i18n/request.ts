@@ -17,7 +17,14 @@ const DEFAULT_LOCALE: Locale = "es";
 
 // Funciones cuyos textos viven en su propio archivo:
 // messages/features/<nombre>.<idioma>.json
-const FEATURE_MESSAGES = ["vaccines", "health", "trainer", "billing", "legal"] as const;
+const FEATURE_MESSAGES = [
+  "vaccines",
+  "health",
+  "trainer",
+  "billing",
+  "legal",
+  "clinics",
+] as const;
 
 function isLocale(value: unknown): value is Locale {
   return (
