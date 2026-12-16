@@ -851,8 +851,6 @@ export type Database = {
           steps_image_en: string | null
           user_id: string | null
           video_free_sample: boolean
-          video_url: string | null
-          video_url_en: string | null
         }
         ComputedFields: never
         Insert: {
@@ -871,8 +869,6 @@ export type Database = {
           steps_image_en?: string | null
           user_id?: string | null
           video_free_sample?: boolean
-          video_url?: string | null
-          video_url_en?: string | null
         }
         Update: {
           category?: string | null
@@ -890,8 +886,6 @@ export type Database = {
           steps_image_en?: string | null
           user_id?: string | null
           video_free_sample?: boolean
-          video_url?: string | null
-          video_url_en?: string | null
         }
         Relationships: []
       }
