@@ -54,6 +54,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           is_founder: boolean
+          plan: string
           price_id: string | null
           status: string
           stripe_customer_id: string | null
@@ -67,6 +68,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           is_founder?: boolean
+          plan?: string
           price_id?: string | null
           status?: string
           stripe_customer_id?: string | null
@@ -79,6 +81,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           is_founder?: boolean
+          plan?: string
           price_id?: string | null
           status?: string
           stripe_customer_id?: string | null
@@ -1241,6 +1244,7 @@ export type Database = {
         Args: { p_amount: number; p_expires: string; p_user_id: string }
         Returns: undefined
       }
+      has_paid_plan: { Args: { p_user_id: string }; Returns: boolean }
       has_trainer_access: { Args: { p_user_id: string }; Returns: boolean }
       is_trainer_of_pet: { Args: { p_pet_id: number }; Returns: boolean }
       paws_display_name: { Args: { p_user_id: string }; Returns: string }

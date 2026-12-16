@@ -1,0 +1,41 @@
+{
+  "Plus": {
+    "title": "🐾 PAWS Plus",
+    "subtitle": "Todo PAWS para tu perro, con inteligencia artificial cada mes.",
+    "loading": "Cargando...",
+    "loginFirst": "Inicia sesión para suscribirte a PAWS Plus.",
+    "login": "Iniciar sesión",
+    "price": "4,99 €",
+    "perMonth": "/ mes",
+    "taxIncluded": "IVA incluido",
+    "clinicTrial": "🎁 Primer mes gratis gracias a {clinic}",
+    "clinicFallback": "tu clínica veterinaria",
+    "clinicTrialNote": "No se te cobrará nada hasta pasados 30 días. Si cancelas antes, no pagas nada.",
+    "featureDogs": "Perros ilimitados",
+    "featureHuesitos": "20 huesitos al mes para usar la IA (se renuevan cada mes)",
+    "featureVideos": "Todos los vídeos de habilidades",
+    "featurePacks": "Packs de huesitos si necesitas más",
+    "subscribe": "Suscribirme",
+    "startTrial": "Empezar mi mes gratis",
+    "cancelAnytime": "Cancela cuando quieras.",
+    "redirecting": "Abriendo la página de pago...",
+    "processing": "Estamos confirmando tu suscripción. Tardará unos segundos...",
+    "welcomeTitle": "¡Bienvenido a PAWS Plus!",
+    "activeTitle": "Tienes PAWS Plus",
+    "activeText": "Perros ilimitados, 20 huesitos al mes y todos los vídeos de habilidades.",
+    "trialUntil": "Mes gratis hasta el {date}",
+    "renewsOn": "Se renueva el {date}",
+    "endsOn": "Termina el {date}",
+    "pastDue": "No hemos podido cobrar la última cuota. Revisa tu método de pago.",
+    "manage": "Gestionar suscripción",
+    "proTitle": "Ya tienes PAWS PRO",
+    "proText": "Tu plan de adiestrador ya incluye todo lo de PAWS Plus.",
+    "goToPro": "Ver mi plan PRO",
+    "errorAlreadySubscribed": "Ya tienes una suscripción activa.",
+    "errorGeneric": "No se ha podido abrir el pago. Inténtalo de nuevo.",
+    "seeHuesitos": "Ver packs de huesitos"
+  },
+  "Pro": {
+    "errorAlreadySubscribed": "Ya tienes PAWS Plus. Cancélalo desde «Gestionar suscripción» en PAWS Plus antes de pasarte a PRO."
+  }
+}

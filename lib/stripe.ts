@@ -4,17 +4,26 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { HuesitoPackId } from "@/lib/huesito-packs";
 
-// PAWS PRO con Stripe. SOLO para usar en el servidor (rutas de API):
-// usa claves secretas que nunca deben llegar al navegador.
+// Cobros con Stripe (PAWS PRO y PAWS Plus). SOLO para usar en el servidor
+// (rutas de API): usa claves secretas que nunca deben llegar al navegador.
 
-// Huesitos incluidos cada mes en PAWS PRO (no se acumulan: se renuevan)
+// Planes de suscripción:
+// - "pro":   PAWS PRO, para adiestradores
+// - "owner": PAWS Plus, para dueños
+export type BillingPlan = "pro" | "owner";
+
+// Huesitos incluidos cada mes (no se acumulan: se renuevan)
 export const PRO_MONTHLY_HUESITOS = 300;
+export const OWNER_MONTHLY_HUESITOS = 20;
+
+// Días gratis de PAWS Plus para quien llega con el código de una clínica
+export const CLINIC_TRIAL_DAYS = 30;
 
 // Margen tras el fin del periodo antes de que caduquen los huesitos,
 // por si el cobro de la renovación tarda un poco
 const HUESITOS_GRACE_DAYS = 2;
 
-// Estados de Stripe en los que el usuario es PRO
+// Estados de Stripe en los que la suscripción está en vigor
 export const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due"];
 
 let stripeClient: Stripe | null = null;
@@ -31,8 +40,25 @@ export function getProPriceId(): string | null {
   return process.env.STRIPE_PRICE_PRO || null;
 }
 
+export function getOwnerPriceId(): string | null {
+  return process.env.STRIPE_PRICE_OWNER || null;
+}
+
+// Qué plan corresponde a un precio de Stripe.
+// Todo lo que no sea el precio de PAWS Plus se trata como PRO
+// (así las suscripciones PRO que ya existían siguen igual).
+export function planFromPriceId(priceId: string | null): BillingPlan {
+  const ownerPriceId = getOwnerPriceId();
+  return ownerPriceId && priceId === ownerPriceId ? "owner" : "pro";
+}
+
+// Huesitos que se dan cada mes según el plan
+export function monthlyHuesitosForPlan(plan: BillingPlan): number {
+  return plan === "owner" ? OWNER_MONTHLY_HUESITOS : PRO_MONTHLY_HUESITOS;
+}
+
 // Cupón de fundadores (50% para siempre). Solo se aplica a quien
-// ha usado un enlace de fundador (tabla founder_invites).
+// ha usado un enlace de fundador (tabla founder_invites) y solo en PRO.
 export function getFounderCouponId(): string | null {
   return process.env.STRIPE_FOUNDER_COUPON || null;
 }

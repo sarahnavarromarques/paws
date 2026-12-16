@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import {
-  PRO_MONTHLY_HUESITOS,
   asArray,
   asNumber,
   asObject,
@@ -10,6 +9,8 @@ import {
   getStripe,
   huesitosExpiryFrom,
   idOf,
+  monthlyHuesitosForPlan,
+  planFromPriceId,
 } from "@/lib/stripe";
 import {
   CUSTOM_PACK_ID,
@@ -18,8 +19,8 @@ import {
 } from "@/lib/huesito-packs";
 
 // Avisos que Stripe envía a PAWS cuando alguien paga, renueva o cancela.
-// Aquí se guarda el estado de PAWS PRO, se dan los huesitos del mes
-// y se quitan los huesitos de una compra si se devuelve el dinero.
+// Aquí se guarda el estado de la suscripción (PRO o Plus), se dan los
+// huesitos del mes y se quitan los huesitos de una compra si se devuelve el dinero.
 
 type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
 type Stripe = NonNullable<ReturnType<typeof getStripe>>;
@@ -57,7 +58,7 @@ function readSubscription(value: unknown): SubscriptionInfo | null {
     customerId: idOf(sub.customer),
     status: asString(sub.status) ?? "incomplete",
     priceId: idOf(firstItem?.price),
-    // Si está cancelada, guardamos el día en que deja de ser PRO
+    // Si está cancelada, guardamos el día en que deja de estar en vigor
     periodEnd:
       cancelAt !== null && periodEnd !== null
         ? Math.min(cancelAt, periodEnd)
@@ -109,6 +110,7 @@ async function saveSubscription(
       stripe_subscription_id: sub.id,
       status: sub.status,
       price_id: sub.priceId,
+      plan: planFromPriceId(sub.priceId),
       current_period_end: sub.periodEnd
         ? new Date(sub.periodEnd * 1000).toISOString()
         : null,
@@ -122,16 +124,17 @@ async function saveSubscription(
   if (error) throw error;
 }
 
-// Pide a Stripe la suscripción completa y la guarda
+// Pide a Stripe la suscripción completa, la guarda y la devuelve
+// (null si no se ha podido leer o no tiene usuario de PAWS)
 async function syncSubscription(
   stripe: Stripe,
   admin: AdminClient,
   subscriptionId: string,
   fallbackUserId: string | null,
   isFounder?: boolean
-) {
+): Promise<SubscriptionInfo | null> {
   const sub = readSubscription(await stripe.subscriptions.retrieve(subscriptionId));
-  if (!sub) return;
+  if (!sub) return null;
 
   const userId = await findUserId(admin, {
     userId: sub.userId ?? fallbackUserId,
@@ -141,10 +144,11 @@ async function syncSubscription(
 
   if (!userId) {
     console.warn("[stripe/webhook] Suscripción sin usuario de PAWS:", sub.id);
-    return;
+    return null;
   }
 
   await saveSubscription(admin, userId, sub, isFounder);
+  return sub;
 }
 
 // Cuántos huesitos se han comprado: el pack o la cantidad personalizada
@@ -277,7 +281,8 @@ async function handleCheckoutCompleted(stripe: Stripe, admin: AdminClient, objec
   await syncSubscription(stripe, admin, subscriptionId, userId, discount > 0);
 }
 
-// 2) Se ha cobrado una factura (primer mes o renovación): huesitos del mes
+// 2) Se ha cobrado una factura (primer mes, mes de prueba o renovación):
+//    huesitos del mes según el plan
 async function handleInvoicePaid(stripe: Stripe, admin: AdminClient, object: unknown) {
   const invoice = asObject(object);
   if (!invoice) return;
@@ -298,14 +303,19 @@ async function handleInvoicePaid(stripe: Stripe, admin: AdminClient, object: unk
   }
 
   // Primero guardamos la suscripción y después damos los huesitos
-  await syncSubscription(stripe, admin, subscriptionId, userId);
+  const sub = await syncSubscription(stripe, admin, subscriptionId, userId);
+
+  if (!sub) {
+    console.warn("[stripe/webhook] No se pudo leer la suscripción:", subscriptionId);
+    return;
+  }
 
   const firstLine = asObject(asArray(asObject(invoice.lines)?.data)[0]);
   const periodEnd = asNumber(asObject(firstLine?.period)?.end);
 
   const { error } = await admin.rpc("grant_subscription_huesitos", {
     p_user_id: userId,
-    p_amount: PRO_MONTHLY_HUESITOS,
+    p_amount: monthlyHuesitosForPlan(planFromPriceId(sub.priceId)),
     p_expires: huesitosExpiryFrom(periodEnd),
   });
 

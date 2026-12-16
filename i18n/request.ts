@@ -24,6 +24,7 @@ const FEATURE_MESSAGES = [
   "billing",
   "legal",
   "clinics",
+  "plus",
 ] as const;
 
 function isLocale(value: unknown): value is Locale {

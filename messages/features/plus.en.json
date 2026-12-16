@@ -1,0 +1,41 @@
+{
+  "Plus": {
+    "title": "🐾 PAWS Plus",
+    "subtitle": "Everything PAWS for your dog, with AI every month.",
+    "loading": "Loading...",
+    "loginFirst": "Log in to subscribe to PAWS Plus.",
+    "login": "Log in",
+    "price": "€4.99",
+    "perMonth": "/ month",
+    "taxIncluded": "VAT included",
+    "clinicTrial": "🎁 First month free thanks to {clinic}",
+    "clinicFallback": "your vet clinic",
+    "clinicTrialNote": "You won't be charged for 30 days. Cancel before then and you pay nothing.",
+    "featureDogs": "Unlimited dogs",
+    "featureHuesitos": "20 bones a month to use the AI (renewed every month)",
+    "featureVideos": "All skill videos",
+    "featurePacks": "Bone packs if you need more",
+    "subscribe": "Subscribe",
+    "startTrial": "Start my free month",
+    "cancelAnytime": "Cancel anytime.",
+    "redirecting": "Opening the payment page...",
+    "processing": "We're confirming your subscription. It will take a few seconds...",
+    "welcomeTitle": "Welcome to PAWS Plus!",
+    "activeTitle": "You have PAWS Plus",
+    "activeText": "Unlimited dogs, 20 bones a month and all skill videos.",
+    "trialUntil": "Free month until {date}",
+    "renewsOn": "Renews on {date}",
+    "endsOn": "Ends on {date}",
+    "pastDue": "We couldn't charge your last payment. Please check your payment method.",
+    "manage": "Manage subscription",
+    "proTitle": "You already have PAWS PRO",
+    "proText": "Your trainer plan already includes everything in PAWS Plus.",
+    "goToPro": "View my PRO plan",
+    "errorAlreadySubscribed": "You already have an active subscription.",
+    "errorGeneric": "We couldn't open the payment page. Please try again.",
+    "seeHuesitos": "See bone packs"
+  },
+  "Pro": {
+    "errorAlreadySubscribed": "You already have PAWS Plus. Cancel it from “Manage subscription” in PAWS Plus before switching to PRO."
+  }
+}

@@ -17,7 +17,7 @@ import {
 
 const supabase = createClient();
 
-// Estados de Stripe en los que el usuario es PRO
+// Estados de Stripe en los que la suscripción está en vigor
 // (igual que ACTIVE_SUBSCRIPTION_STATUSES en lib/stripe.ts, que es solo de servidor)
 const ACTIVE_STATUSES = ["active", "trialing", "past_due"];
 
@@ -34,7 +34,7 @@ const FEATURE_KEYS = [
 
 type Subscription = Pick<
   Database["public"]["Tables"]["billing_subscriptions"]["Row"],
-  "status" | "current_period_end" | "cancel_at_period_end" | "is_founder"
+  "status" | "plan" | "current_period_end" | "cancel_at_period_end" | "is_founder"
 >;
 
 // Página de PAWS PRO: precio, contratar y gestionar la suscripción
@@ -66,7 +66,7 @@ export default function ProPage() {
     const [{ data }, { data: founderInvite }, { data: accessData }] = await Promise.all([
       supabase
         .from("billing_subscriptions")
-        .select("status, current_period_end, cancel_at_period_end, is_founder")
+        .select("status, plan, current_period_end, cancel_at_period_end, is_founder")
         .eq("user_id", user.id)
         .maybeSingle(),
       supabase
@@ -98,7 +98,7 @@ export default function ProPage() {
       for (
         let i = 0;
         paid && !cancelled && i < SUCCESS_CHECKS &&
-        !(current && ACTIVE_STATUSES.includes(current.status));
+        !(current && current.plan === "pro" && ACTIVE_STATUSES.includes(current.status));
         i++
       ) {
         await new Promise((resolve) => setTimeout(resolve, SUCCESS_CHECK_INTERVAL_MS));
@@ -112,7 +112,11 @@ export default function ProPage() {
     };
   }, [loadSubscription]);
 
-  const isPro = !!subscription && ACTIVE_STATUSES.includes(subscription.status);
+  // Solo es PRO con el plan PRO (PAWS Plus es el plan de dueños)
+  const isPro =
+    !!subscription &&
+    subscription.plan === "pro" &&
+    ACTIVE_STATUSES.includes(subscription.status);
 
   // Ir a la página de pago o al portal de Stripe
   const goToStripe = async (endpoint: "checkout" | "portal") => {
@@ -120,7 +124,15 @@ export default function ProPage() {
     setError(null);
 
     try {
-      const response = await fetch(`/api/stripe/${endpoint}`, { method: "POST" });
+      const response = await fetch(`/api/stripe/${endpoint}`, {
+        method: "POST",
+        ...(endpoint === "checkout"
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ plan: "pro" }),
+            }
+          : {}),
+      });
       const result: unknown = await response.json().catch(() => null);
       const url =
         result && typeof result === "object" && "url" in result &&
@@ -133,7 +145,13 @@ export default function ProPage() {
           result && typeof result === "object" && "error" in result
             ? String(result.error)
             : "";
-        setError(code === "already_pro" ? t("errorAlreadyPro") : t("errorGeneric"));
+        setError(
+          code === "already_pro"
+            ? t("errorAlreadyPro")
+            : code === "already_subscribed"
+            ? t("errorAlreadySubscribed")
+            : t("errorGeneric")
+        );
         setRedirecting(false);
         if (code === "already_pro") await loadSubscription();
         return;
