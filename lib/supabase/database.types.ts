@@ -804,6 +804,36 @@ export type Database = {
           },
         ]
       }
+      skill_videos: {
+        Row: {
+          skill_id: number
+          updated_at: string
+          video_url: string | null
+          video_url_en: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          skill_id: number
+          updated_at?: string
+          video_url?: string | null
+          video_url_en?: string | null
+        }
+        Update: {
+          skill_id?: number
+          updated_at?: string
+          video_url?: string | null
+          video_url_en?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_videos_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: true
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skills: {
         Row: {
           category: string | null
@@ -820,6 +850,7 @@ export type Database = {
           steps_image: string | null
           steps_image_en: string | null
           user_id: string | null
+          video_free_sample: boolean
           video_url: string | null
           video_url_en: string | null
         }
@@ -839,6 +870,7 @@ export type Database = {
           steps_image?: string | null
           steps_image_en?: string | null
           user_id?: string | null
+          video_free_sample?: boolean
           video_url?: string | null
           video_url_en?: string | null
         }
@@ -857,6 +889,7 @@ export type Database = {
           steps_image?: string | null
           steps_image_en?: string | null
           user_id?: string | null
+          video_free_sample?: boolean
           video_url?: string | null
           video_url_en?: string | null
         }
@@ -1235,6 +1268,14 @@ export type Database = {
           role: string
         }[]
       }
+      get_skill_video_flags: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          has_video_en: boolean
+          has_video_es: boolean
+          skill_id: number
+        }[]
+      }
       get_trainer_invite: { Args: { p_token: string }; Returns: Json }
       grant_purchased_huesitos: {
         Args: { p_amount: number; p_reference: string; p_user_id: string }
@@ -1246,6 +1287,7 @@ export type Database = {
       }
       has_paid_plan: { Args: { p_user_id: string }; Returns: boolean }
       has_trainer_access: { Args: { p_user_id: string }; Returns: boolean }
+      i_have_paid_plan: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of_pet: { Args: { p_pet_id: number }; Returns: boolean }
       paws_display_name: { Args: { p_user_id: string }; Returns: string }
       refund_huesitos: { Args: { p_transaction_id: number }; Returns: Json }

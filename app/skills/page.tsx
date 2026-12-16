@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 
@@ -13,7 +14,7 @@ const supabase = createClient();
 const ADMIN_USER_ID = "ee62d6fc-b3e8-42c9-898e-4f9f9148a347";
 
 const SKILL_COLUMNS =
-  "id, name, name_en, category, difficulty, description, description_en, user_id, steps_image, mistakes_image, steps_image_en, mistakes_image_en, video_url, video_url_en";
+  "id, name, name_en, category, difficulty, description, description_en, user_id, steps_image, mistakes_image, steps_image_en, mistakes_image_en, video_free_sample";
 
 type Skill = {
   id: number;
@@ -28,8 +29,21 @@ type Skill = {
   mistakes_image: string | null;
   steps_image_en: string | null;
   mistakes_image_en: string | null;
+  // Vídeo de muestra: lo ve todo el mundo (los demás, solo con suscripción)
+  video_free_sample: boolean;
+};
+
+// Enlaces de los vídeos (tabla skill_videos). Supabase solo los entrega
+// con suscripción, si el vídeo es de muestra o si la habilidad es tuya.
+type SkillVideo = {
   video_url: string | null;
   video_url_en: string | null;
+};
+
+// Qué idiomas tienen vídeo (sin el enlace), para mostrar el candado
+type VideoFlags = {
+  es: boolean;
+  en: boolean;
 };
 
 type PetSkillRow = {
@@ -91,6 +105,9 @@ type ViewerText = {
   invalidVideo: string;
   videoSaveError: string;
   videoLanguageNote: string;
+  lockedTitle: string;
+  lockedText: string;
+  lockedCta: string;
 };
 
 const VIEWER_TEXT: Record<"es" | "en", ViewerText> = {
@@ -111,6 +128,9 @@ const VIEWER_TEXT: Record<"es" | "en", ViewerText> = {
     invalidVideo: "El enlace no es de YouTube o no es válido.",
     videoSaveError: "No se pudo guardar el vídeo. Inténtalo de nuevo.",
     videoLanguageNote: "Se guarda para el idioma actual: español.",
+    lockedTitle: "🔒 Vídeo exclusivo de PAWS Plus",
+    lockedText: "Hazte PAWS Plus para ver todos los vídeos paso a paso de cada habilidad.",
+    lockedCta: "Ver PAWS Plus",
   },
   en: {
     previous: "← Previous",
@@ -129,6 +149,9 @@ const VIEWER_TEXT: Record<"es" | "en", ViewerText> = {
     invalidVideo: "The link is not a valid YouTube link.",
     videoSaveError: "The video could not be saved. Please try again.",
     videoLanguageNote: "It is saved for the current language: English.",
+    lockedTitle: "🔒 PAWS Plus exclusive video",
+    lockedText: "Get PAWS Plus to watch every step-by-step video for each skill.",
+    lockedCta: "See PAWS Plus",
   },
 };
 
@@ -158,8 +181,9 @@ function getMistakesImage(skill: Skill, locale: string): string | null {
   return locale === "en" ? skill.mistakes_image_en : skill.mistakes_image;
 }
 
-function getVideoUrl(skill: Skill, locale: string): string | null {
-  return locale === "en" ? skill.video_url_en : skill.video_url;
+function getVideoUrl(video: SkillVideo | undefined, locale: string): string | null {
+  if (!video) return null;
+  return locale === "en" ? video.video_url_en : video.video_url;
 }
 
 function getYouTubeId(rawUrl: string): string | null {
@@ -214,6 +238,8 @@ type Slide =
       kind: "video";
       title: string;
       videoId: string | null;
+      // Hay vídeo pero solo para suscriptores
+      locked: boolean;
       emptyText: string;
     }
   | {
@@ -259,6 +285,10 @@ export default function SkillsPage() {
 
   const [pets, setPets] = useState<Pet[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
+  // Enlaces de vídeo que este usuario puede ver, por id de habilidad
+  const [videos, setVideos] = useState<Record<number, SkillVideo>>({});
+  // Qué habilidades tienen vídeo (aunque no pueda verlo), por id
+  const [videoFlags, setVideoFlags] = useState<Record<number, VideoFlags>>({});
   const [petSkills, setPetSkills] = useState<PetSkillRow[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -378,6 +408,27 @@ export default function SkillsPage() {
         .order("id", { ascending: true });
 
       setSkills(skillsData ?? []);
+
+      // Vídeos: los enlaces que puede ver y qué habilidades tienen vídeo
+      const [{ data: videosData }, { data: flagsData }] = await Promise.all([
+        supabase.from("skill_videos").select("skill_id, video_url, video_url_en"),
+        supabase.rpc("get_skill_video_flags"),
+      ]);
+
+      const videoMap: Record<number, SkillVideo> = {};
+      for (const row of videosData ?? []) {
+        videoMap[row.skill_id] = {
+          video_url: row.video_url,
+          video_url_en: row.video_url_en,
+        };
+      }
+      setVideos(videoMap);
+
+      const flagMap: Record<number, VideoFlags> = {};
+      for (const row of flagsData ?? []) {
+        flagMap[row.skill_id] = { es: row.has_video_es, en: row.has_video_en };
+      }
+      setVideoFlags(flagMap);
 
       setLoading(false);
     }
@@ -600,13 +651,17 @@ export default function SkillsPage() {
 
     setSavingVideo(true);
 
-    const updatePayload =
-      locale === "en" ? { video_url_en: value } : { video_url: value };
+    const isEnglish = locale === "en";
+    const languagePayload = isEnglish ? { video_url_en: value } : { video_url: value };
 
-    const { error } = await supabase
-      .from("skills")
-      .update(updatePayload)
-      .eq("id", skill.id);
+    const { error } = await supabase.from("skill_videos").upsert(
+      {
+        skill_id: skill.id,
+        ...languagePayload,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "skill_id" }
+    );
 
     setSavingVideo(false);
 
@@ -616,9 +671,21 @@ export default function SkillsPage() {
       return;
     }
 
-    setSkills((prev) =>
-      prev.map((s) => (s.id === skill.id ? { ...s, ...updatePayload } : s))
-    );
+    setVideos((prev) => ({
+      ...prev,
+      [skill.id]: {
+        video_url: prev[skill.id]?.video_url ?? null,
+        video_url_en: prev[skill.id]?.video_url_en ?? null,
+        ...languagePayload,
+      },
+    }));
+    setVideoFlags((prev) => ({
+      ...prev,
+      [skill.id]: {
+        es: isEnglish ? prev[skill.id]?.es ?? false : value !== null,
+        en: isEnglish ? value !== null : prev[skill.id]?.en ?? false,
+      },
+    }));
     setVideoInput("");
   }
 
@@ -1133,16 +1200,22 @@ export default function SkillsPage() {
         const skillName = getSkillName(infoSkill, locale);
         const description = getSkillDescription(infoSkill, locale);
 
-        const videoUrl = getVideoUrl(infoSkill, locale);
+        const videoUrl = getVideoUrl(videos[infoSkill.id], locale);
         const videoId = videoUrl ? getYouTubeId(videoUrl) : null;
+
+        // Tiene vídeo en este idioma pero el usuario no puede verlo (sin suscripción)
+        const flags = videoFlags[infoSkill.id];
+        const hasVideo = locale === "en" ? flags?.en : flags?.es;
+        const videoLocked = !videoId && !!hasVideo && !canEditImages;
 
         const slides: Slide[] = [];
 
-        if (videoId || canEditImages) {
+        if (videoId || canEditImages || videoLocked) {
           slides.push({
             kind: "video",
             title: viewerText.videoTitle,
             videoId,
+            locked: videoLocked,
             emptyText: viewerText.noVideo,
           });
         }
@@ -1252,6 +1325,21 @@ export default function SkillsPage() {
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
                         />
+                      </div>
+                    ) : slide.locked ? (
+                      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-xl bg-[#1e3a5f] px-6 text-center">
+                        <p className="text-xl font-bold text-white">
+                          {viewerText.lockedTitle}
+                        </p>
+                        <p className="mt-2 max-w-md text-sm text-blue-100">
+                          {viewerText.lockedText}
+                        </p>
+                        <Link
+                          href="/plus"
+                          className="mt-5 rounded-xl bg-white px-5 py-2.5 font-semibold text-[#1e3a5f] transition hover:bg-blue-50"
+                        >
+                          {viewerText.lockedCta}
+                        </Link>
                       </div>
                     ) : (
                       <p className="px-2 py-10 text-center text-sm italic text-slate-400 sm:px-0">
