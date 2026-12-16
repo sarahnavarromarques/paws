@@ -16,7 +16,7 @@
     "taxIncluded": "Taxes included.",
     "featureClients": "Invite as many clients as you want with a WhatsApp link.",
     "featureHomework": "Homework and tracking of how much each client practices.",
-    "featureHuesitos": "300 huesitos a month for the AI tools (renewed every month).",
+    "featureHuesitos": "300 bones a month for the AI tools (renewed every month).",
     "featureClientsFree": "Your clients use PAWS for free.",
     "subscribe": "Go PRO",
     "redirecting": "Opening Stripe...",
@@ -24,7 +24,7 @@
     "processing": "We're confirming your payment. It takes a few seconds; if nothing changes, reload the page.",
     "welcomeTitle": "Welcome to PAWS PRO! 🎉",
     "activeTitle": "You're PAWS PRO",
-    "activeText": "You get 300 huesitos every month and all the tools for your clients.",
+    "activeText": "You get 300 bones every month and all the tools for your clients.",
     "founderBadge": "⭐ Founder price",
     "pastDue": "We couldn't charge your last payment. Check your card in “Manage subscription”.",
     "renewsOn": "Renews on {date}.",
@@ -41,21 +41,22 @@
       "Send homework to your clients and pause, resume or change it whenever you want.",
       "See how much each client practices at home: weekly sessions, success rate and history.",
       "300 bones every month for the AI tools.",
+      "Unlimited dogs of your own.",
       "Your clients use PAWS for free: they don't pay anything to get your homework."
     ],
     "huesitosTitle": "Your 300 bones each month",
     "huesitos": [
       "They're added every time the month is charged.",
       "They expire at the end of that subscription month and don't roll over: each month you have 300 again, not 300 plus what you had left.",
-      "They're used before purchased or welcome bones, so the ones that expire go first.",
+      "They're used before purchased bones, so the ones that expire go first.",
       "If you run out before the end of the month, you can buy a pack. Purchased bones never expire.",
       "Only your account can use them: they can't be given to your clients."
     ],
     "notTitle": "What's NOT included",
     "not": [
       "Unlimited bones: it's 300 a month.",
-      "Bones for your clients: each client has their 20 welcome bones and can buy packs if they want.",
-      "Features that are already free for everyone (dogs, trainings, calendar, progress…): those don't change."
+      "Bones for your clients: if they want to use the AI, they need PAWS Plus (20 bones a month).",
+      "Basic features that are free for everyone (trainings, calendar, progress…): those don't change."
     ],
     "billingTitle": "Payment, renewal and cancellation",
     "billing": [
@@ -68,7 +69,8 @@
     "without": [
       "You can still see your clients, their dogs and how they practice.",
       "You can't invite new clients or send or change homework.",
-      "You can keep using AI with the bones you have or by buying packs."
+      "You go back to the free plan: you can have 1 dog of your own.",
+      "You can use any purchased bones you have left, but you need a subscription to buy more packs."
     ],
     "seeHuesitos": "See bone packs and everything you can do with them →"
   },
@@ -126,7 +128,7 @@
   },
   "HuesitoShop": {
     "title": "Buy bones",
-    "subtitle": "Bones for PAWS AI tools. One-time payment, no subscription.",
+    "subtitle": "Bone top-ups for PAWS AI tools. One-time payment, for PAWS Plus or PAWS PRO subscribers.",
     "back": "Back to my bones",
     "featured": "Most popular",
     "huesitos": "bones",
@@ -181,26 +183,28 @@
     "usesExample": "For example, 100 bones give you 100 chat questions, or 50 prepared sessions, or 25 recommended orders.",
     "whoTitle": "Who can use them",
     "who": [
-      "Any PAWS account can buy them: dog owners and trainers.",
-      "Only the account that buys them can use them. They can't be moved to another account (for example, from a trainer to their client)."
+      "Bones come included with subscriptions: 20 a month with PAWS Plus (owners) and 300 a month with PAWS PRO (trainers).",
+      "Packs are an extra top-up: only people with an active subscription can buy them.",
+      "Only the account that has them can use them. They can't be moved to another account (for example, from a trainer to their client)."
     ],
     "expiryTitle": "Expiry: how long you can use them",
     "expiry": [
-      "Bones bought in a pack: they never expire. Use them whenever you want while you have your account.",
-      "20 welcome bones: given once when you create your account, and they don't expire either.",
-      "PAWS PRO bones (300 a month): these do expire at the end of each subscription month and don't roll over.",
-      "If you have PAWS PRO bones and purchased bones, PRO bones (the ones that expire) are used first and then purchased ones, so you don't lose any.",
+      "Bones bought in a pack: they never expire. Use them whenever you want while you have your account, even if you cancel your subscription.",
+      "Subscription bones (20 a month with PAWS Plus, 300 a month with PAWS PRO): they expire at the end of each subscription month and don't roll over.",
+      "If you have subscription bones and purchased bones, subscription bones (the ones that expire) are used first and then purchased ones, so you don't lose any.",
+      "If you got welcome bones when you created your account, they don't expire either.",
       "If you delete your account, any bones you have left are lost."
     ],
     "notTitle": "What they DON'T include",
     "not": [
-      "They're not a subscription: you pay once and it doesn't renew.",
+      "A pack isn't a subscription: you pay once and it doesn't renew.",
       "They don't unlock trainer tools (inviting clients and sending homework after the 30-day trial). That's what PAWS PRO is for.",
       "They aren't refunded once used."
     ],
     "emptyTitle": "If you run out of bones",
     "empty": [
-      "PAWS keeps working with its basic version, without AI: dogs, trainings, calendar, progress, homework… Only the session chat needs bones."
+      "PAWS keeps working with its basic version, without AI: dogs, trainings, calendar, progress, homework… Only the session chat needs bones.",
+      "If you have a subscription, you can top up with a pack. If not, PAWS Plus gives you 20 bones every month."
     ]
   }
 }

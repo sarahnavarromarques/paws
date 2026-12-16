@@ -37,5 +37,11 @@
   },
   "Pro": {
     "errorAlreadySubscribed": "You already have PAWS Plus. Cancel it from “Manage subscription” in PAWS Plus before switching to PRO."
+  },
+  "HuesitoShop": {
+    "checking": "Checking your plan...",
+    "lockedTitle": "Bone packs are for subscribers",
+    "lockedText": "With PAWS Plus you get 20 bones every month to use the AI and, if you run short, you can top up with these packs.",
+    "lockedCta": "See PAWS Plus"
   }
 }

@@ -37,5 +37,11 @@
   },
   "Pro": {
     "errorAlreadySubscribed": "Ya tienes PAWS Plus. Cancélalo desde «Gestionar suscripción» en PAWS Plus antes de pasarte a PRO."
+  },
+  "HuesitoShop": {
+    "checking": "Comprobando tu plan...",
+    "lockedTitle": "Los packs de huesitos son para suscriptores",
+    "lockedText": "Con PAWS Plus tienes 20 huesitos cada mes para usar la IA y, si te quedas corto, puedes recargar con estos packs.",
+    "lockedCta": "Ver PAWS Plus"
   }
 }

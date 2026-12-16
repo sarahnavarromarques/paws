@@ -7,13 +7,19 @@ import {
   findHuesitoPack,
   isValidCustomAmount,
 } from "@/lib/huesito-packs";
-import { getHuesitoPackPriceId, getStripe } from "@/lib/stripe";
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  getHuesitoPackPriceId,
+  getStripe,
+} from "@/lib/stripe";
 
 // Abre la página de pago de Stripe para comprar huesitos.
 // Recibe { pack: "pack100" | "pack300" | "pack1000" }
 // o { custom: número de huesitos } (de 50 a 10000) y devuelve { url }.
 // El precio de la cantidad personalizada se calcula SIEMPRE aquí, en el
 // servidor: el navegador solo dice cuántos huesitos quiere.
+// Solo pueden comprar huesitos quienes tienen una suscripción en vigor
+// (PAWS Plus o PAWS PRO): los packs son una recarga extra.
 
 type LineItem = {
   price?: string;
@@ -42,6 +48,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "not_logged_in" }, { status: 401 });
   }
 
+  // Suscripción del usuario: hace falta una en vigor para comprar packs,
+  // y reutilizamos su cliente de Stripe
+  const { data: billing } = await supabase
+    .from("billing_subscriptions")
+    .select("status, stripe_customer_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!billing || !ACTIVE_SUBSCRIPTION_STATUSES.includes(billing.status)) {
+    return NextResponse.json({ error: "subscription_required" }, { status: 403 });
+  }
+
   const body: unknown = await request.json().catch(() => null);
   const record =
     body && typeof body === "object" ? (body as Record<string, unknown>) : null;
@@ -61,13 +79,6 @@ export async function POST(request: Request) {
     console.error("[stripe/huesitos] Falta el precio de Stripe de los huesitos");
     return NextResponse.json({ error: "not_configured" }, { status: 500 });
   }
-
-  // Reutilizamos el cliente de Stripe si ya ha pagado antes (PAWS PRO)
-  const { data: billing } = await supabase
-    .from("billing_subscriptions")
-    .select("stripe_customer_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -137,7 +148,7 @@ export async function POST(request: Request) {
       locale: isEnglish ? "en" : "es",
       success_url: `${origin}/huesitos?status=success`,
       cancel_url: `${origin}/huesitos`,
-      ...(billing?.stripe_customer_id
+      ...(billing.stripe_customer_id
         ? { customer: billing.stripe_customer_id }
         : user.email
         ? { customer_email: user.email }

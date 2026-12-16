@@ -41,21 +41,22 @@
       "Mandar deberes a tus clientes y pausarlos, reactivarlos o cambiarlos cuando quieras.",
       "Ver cuánto practica cada cliente en casa: sesiones de la semana, aciertos e historial.",
       "300 huesitos cada mes para las herramientas de IA.",
+      "Perros propios ilimitados.",
       "Tus clientes usan PAWS gratis: no tienen que pagar nada para recibir tus deberes."
     ],
     "huesitosTitle": "Los 300 huesitos de cada mes",
     "huesitos": [
       "Se cargan cada vez que se cobra el mes.",
       "Caducan al final de ese mes de suscripción y no se acumulan: cada mes vuelves a tener 300, no 300 más lo que te sobró.",
-      "Se gastan antes que los huesitos comprados o de bienvenida, para que aproveches primero los que caducan.",
+      "Se gastan antes que los huesitos comprados, para que aproveches primero los que caducan.",
       "Si te quedas sin huesitos antes de fin de mes, puedes comprar un pack. Los huesitos comprados no caducan.",
       "Solo los puede usar tu cuenta: no se pueden pasar a tus clientes."
     ],
     "notTitle": "Qué NO incluye",
     "not": [
       "Huesitos ilimitados: son 300 al mes.",
-      "Huesitos para tus clientes: cada cliente tiene sus 20 huesitos de bienvenida y puede comprar packs si quiere.",
-      "Las funciones que ya son gratis para todos (perros, entrenamientos, calendario, progreso…): esas no cambian."
+      "Huesitos para tus clientes: si quieren usar la IA, necesitan PAWS Plus (20 huesitos al mes).",
+      "Las funciones básicas que son gratis para todos (entrenamientos, calendario, progreso…): esas no cambian."
     ],
     "billingTitle": "Pago, renovación y cancelación",
     "billing": [
@@ -68,7 +69,8 @@
     "without": [
       "Sigues viendo a tus clientes, sus perros y cómo practican.",
       "No puedes invitar a clientes nuevos ni mandar o cambiar deberes.",
-      "Puedes seguir usando la IA con los huesitos que tengas o comprando packs."
+      "Vuelves al plan gratis: puedes tener 1 perro propio.",
+      "Puedes usar los huesitos comprados que te queden, pero para comprar más packs necesitas una suscripción."
     ],
     "seeHuesitos": "Ver los packs de huesitos y todo lo que puedes hacer con ellos →"
   },
@@ -126,7 +128,7 @@
   },
   "HuesitoShop": {
     "title": "Comprar huesitos",
-    "subtitle": "Huesitos para las herramientas de IA de PAWS. Pago único, sin suscripción.",
+    "subtitle": "Recarga de huesitos para las herramientas de IA de PAWS. Pago único, para suscriptores de PAWS Plus o PAWS PRO.",
     "back": "Volver a mis huesitos",
     "featured": "Más elegido",
     "huesitos": "huesitos",
@@ -181,26 +183,28 @@
     "usesExample": "Por ejemplo, con 100 huesitos puedes hacer 100 preguntas en el chat, o 50 sesiones preparadas, o 25 órdenes recomendados.",
     "whoTitle": "Quién puede usarlos",
     "who": [
-      "Cualquier cuenta de PAWS puede comprarlos: dueños de perros y adiestradores.",
-      "Solo los puede usar la cuenta que los compra. No se pueden pasar a otra cuenta (por ejemplo, de un adiestrador a su cliente)."
+      "Los huesitos vienen incluidos en las suscripciones: 20 al mes con PAWS Plus (dueños) y 300 al mes con PAWS PRO (adiestradores).",
+      "Los packs son una recarga extra: solo pueden comprarlos quienes tienen una suscripción en vigor.",
+      "Solo los puede usar la cuenta que los tiene. No se pueden pasar a otra cuenta (por ejemplo, de un adiestrador a su cliente)."
     ],
     "expiryTitle": "Caducidad: hasta cuándo puedes usarlos",
     "expiry": [
-      "Huesitos comprados en un pack: no caducan. Puedes usarlos cuando quieras mientras tengas la cuenta.",
-      "20 huesitos de bienvenida: se regalan una sola vez al crear la cuenta y tampoco caducan.",
-      "Huesitos de PAWS PRO (300 al mes): esos sí caducan al final de cada mes de suscripción y no se acumulan.",
-      "Si tienes huesitos de PAWS PRO y huesitos comprados, se gastan primero los de PRO (los que caducan) y después los comprados, para que no pierdas ninguno.",
+      "Huesitos comprados en un pack: no caducan. Puedes usarlos cuando quieras mientras tengas la cuenta, aunque canceles la suscripción.",
+      "Huesitos de suscripción (20 al mes con PAWS Plus, 300 al mes con PAWS PRO): caducan al final de cada mes de suscripción y no se acumulan.",
+      "Si tienes huesitos de suscripción y huesitos comprados, se gastan primero los de suscripción (los que caducan) y después los comprados, para que no pierdas ninguno.",
+      "Si recibiste huesitos de bienvenida al crear tu cuenta, tampoco caducan.",
       "Si borras tu cuenta, se pierden todos los huesitos que te queden."
     ],
     "notTitle": "Qué NO incluyen",
     "not": [
-      "No son una suscripción: pagas una vez y no se renueva.",
+      "Un pack no es una suscripción: pagas una vez y no se renueva.",
       "No desbloquean las herramientas de adiestrador (invitar clientes y mandar deberes después de la prueba de 30 días). Para eso está PAWS PRO.",
       "No se devuelven una vez usados."
     ],
     "emptyTitle": "Si te quedas sin huesitos",
     "empty": [
-      "PAWS sigue funcionando con su versión básica, sin IA: perros, entrenamientos, calendario, progreso, deberes… Solo el chat de la sesión necesita huesitos."
+      "PAWS sigue funcionando con su versión básica, sin IA: perros, entrenamientos, calendario, progreso, deberes… Solo el chat de la sesión necesita huesitos.",
+      "Si tienes suscripción, puedes recargar con un pack. Si no, con PAWS Plus tienes 20 huesitos cada mes."
     ]
   }
 }
