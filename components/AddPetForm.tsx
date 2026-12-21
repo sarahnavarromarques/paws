@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { BREEDS, COLORS, WEIGHTS, getBreedLabel, getColorLabel } from "@/lib/breeds";
@@ -53,6 +54,24 @@ export default function AddPetForm({
   const [photoError, setPhotoError] = useState("");
 
   const [saving, setSaving] = useState(false);
+  // ¿Puede añadir otro perro? null = comprobando.
+  // Plan gratis: 1 perro (Supabase lo bloquea igualmente al guardar).
+  const [canAddPet, setCanAddPet] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkLimit = async () => {
+      const { data, error } = await supabase.rpc("can_i_add_pet");
+      // Si no se puede comprobar, se deja el formulario: Supabase decide al guardar
+      if (!cancelled) setCanAddPet(error ? true : data !== false);
+    };
+
+    void checkLimit();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const dateError =
     birthDate !== "" &&
@@ -167,6 +186,12 @@ export default function AddPetForm({
 
     setSaving(false);
 
+    // Plan gratis y ya tiene su perro: se muestra el aviso de PAWS Plus
+    if (error?.message?.includes("pet_limit_reached")) {
+      setCanAddPet(false);
+      return;
+    }
+
     if (error || !newPet) {
       console.error("Error guardando mascota:", error);
       alert(t("alertSaveError"));
@@ -189,6 +214,25 @@ export default function AddPetForm({
   const breedOptions = BREEDS.includes("Otro")
     ? BREEDS
     : [...BREEDS, "Otro"];
+
+  if (canAddPet === null) {
+    return <p className="text-sm text-slate-500">…</p>;
+  }
+
+  if (!canAddPet) {
+    return (
+      <div className="flex flex-col items-center rounded-2xl bg-blue-50 p-6 text-center">
+        <p className="text-lg font-bold text-[#1e3a5f]">{t("petLimitTitle")}</p>
+        <p className="mt-2 max-w-md text-slate-600">{t("petLimitText")}</p>
+        <Link
+          href="/plus"
+          className="mt-5 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+        >
+          {t("petLimitCta")}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div>

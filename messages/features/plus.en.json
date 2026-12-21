@@ -43,5 +43,10 @@
     "lockedTitle": "Bone packs are for subscribers",
     "lockedText": "With PAWS Plus you get 20 bones every month to use the AI and, if you run short, you can top up with these packs.",
     "lockedCta": "See PAWS Plus"
+  },
+  "AddPetForm": {
+    "petLimitTitle": "The free plan includes 1 dog",
+    "petLimitText": "Get PAWS Plus to add as many dogs as you want, with 20 bones a month for the AI and all the skill videos.",
+    "petLimitCta": "See PAWS Plus"
   }
 }

@@ -43,5 +43,10 @@
     "lockedTitle": "Los packs de huesitos son para suscriptores",
     "lockedText": "Con PAWS Plus tienes 20 huesitos cada mes para usar la IA y, si te quedas corto, puedes recargar con estos packs.",
     "lockedCta": "Ver PAWS Plus"
+  },
+  "AddPetForm": {
+    "petLimitTitle": "Con el plan gratis puedes tener 1 perro",
+    "petLimitText": "Hazte PAWS Plus para añadir todos los perros que quieras, con 20 huesitos al mes para la IA y todos los vídeos de habilidades.",
+    "petLimitCta": "Ver PAWS Plus"
   }
 }

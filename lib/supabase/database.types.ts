@@ -1247,6 +1247,7 @@ export type Database = {
         Args: { p_pet_ids: number[]; p_token: string }
         Returns: Json
       }
+      can_i_add_pet: { Args: Record<PropertyKey, never>; Returns: boolean }
       check_clinic_code: { Args: { p_code: string }; Returns: string }
       get_my_trainer_access: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_trainer_links: {
