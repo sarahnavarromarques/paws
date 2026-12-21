@@ -48,5 +48,8 @@
     "petLimitTitle": "The free plan includes 1 dog",
     "petLimitText": "Get PAWS Plus to add as many dogs as you want, with 20 bones a month for the AI and all the skill videos.",
     "petLimitCta": "See PAWS Plus"
+  },
+  "Sidebar": {
+    "plus": "PAWS Plus"
   }
 }

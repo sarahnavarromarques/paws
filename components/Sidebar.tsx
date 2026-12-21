@@ -32,6 +32,7 @@ type NavKey =
   | "clients"
   | "homework"
   | "pro"
+  | "plus"
   | "calendar"
   | "clicker"
   | "settings"
@@ -43,6 +44,7 @@ const NAV_ITEMS: { href: string; key: NavKey; icon: string }[] = [
   { href: "/clients", key: "clients", icon: "🧑‍🏫" },
   { href: "/homework", key: "homework", icon: "📝" },
   { href: "/pro", key: "pro", icon: "⭐" },
+  { href: "/plus", key: "plus", icon: "🐾" },
   { href: "/calendar", key: "calendar", icon: "📅" },
   { href: "/clicker", key: "clicker", icon: "🔔" },
   { href: "/settings", key: "settings", icon: "⚙️" },
@@ -175,6 +177,8 @@ export default function Sidebar() {
     if (item.key === "homework") return showHomework;
     // PAWS PRO es para adiestradores, centros y refugios
     if (item.key === "pro") return showClients;
+    // PAWS Plus es para dueños (PAWS PRO ya lo incluye)
+    if (item.key === "plus") return !showClients;
     return true;
   });
 

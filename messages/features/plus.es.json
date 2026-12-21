@@ -48,5 +48,8 @@
     "petLimitTitle": "Con el plan gratis puedes tener 1 perro",
     "petLimitText": "Hazte PAWS Plus para añadir todos los perros que quieras, con 20 huesitos al mes para la IA y todos los vídeos de habilidades.",
     "petLimitCta": "Ver PAWS Plus"
+  },
+  "Sidebar": {
+    "plus": "PAWS Plus"
   }
 }
